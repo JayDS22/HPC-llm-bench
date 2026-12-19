@@ -77,3 +77,47 @@ results/      # logs, metrics, plots (gitignored where bulky)
 - Cluster: 2 nodes × 8 × H200, Slurm scheduler, shared with other users.
 - Job size: up to 4 GPUs per job — be considerate of memory/storage/CPU.
 - Access key: `~/.ssh/nebius_assignment` (local).
+
+---
+
+## V2 README polish roadmap (Dec 2026)
+
+The sections below are placeholders for the V2 refresh landing after the next Slurm cycle. Current README documents infrastructure; V2 will inline the headline numbers.
+
+### Methodology (coming)
+- Fine-tune target: Qwen2.5-7B-Instruct on `cais/mmlu` auxiliary_train
+- Hardware: 2 nodes x 8 x H200 (SXM)
+- Framework: PyTorch FSDP + Pyxis containers + NGC base image
+- Hyperparameters: LR schedule, batch size, grad accumulation, bf16 precision
+- Run count: 3-5 repeats for error bars / 95% CI
+
+### Training results (coming)
+- Wall-clock per epoch, averaged over N runs with variance
+- Loss curves with 95% confidence intervals
+- Perplexity on held-out eval set, pre/post fine-tune
+
+### Inference results (coming)
+- vLLM vs raw HuggingFace transformers throughput table
+- Headline **3.6x throughput** decomposition: 1.8x PagedAttention x 2.0x Tensor Parallelism
+- P50 / P95 / P99 latency across batch sizes 1, 4, 16, 64
+- Memory footprint deltas
+
+### lm-eval-harness accuracy deltas (coming)
+Base Qwen2.5-7B-Instruct vs merged fine-tuned checkpoint, scored on:
+- MMLU
+- GSM8K
+- HumanEval
+- HellaSwag
+- ARC
+- TruthfulQA
+
+### Reproduction (coming)
+- Full `sbatch` scripts under `sbatch/`
+- NGC container recipe
+- NCCL / fabric / storage pre-flight validation script
+- Instructions for OSC / UMD HPC / other Slurm clusters
+
+### Known limitations
+- Single fine-tune target (no multi-task comparison)
+- H200-specific; no H100 / A100 portability tested
+- No compiler integration (torch.compile / FlexAttention / Triton kernel path)
