@@ -7,18 +7,29 @@
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=128G
-#SBATCH --time=01:00:00
+#SBATCH --time=03:00:00
 #SBATCH --output=logs/eval-accuracy-%j.out
 
-# lm-evaluation-harness MMLU eval: base vs SFT on target subject + forgetting
-# check. Uses a dedicated PYTHONUSERBASE (~/.local/eval-env) so a parallel
-# bench job can't nuke this pip env mid-run.
+# V2: base vs SFT across 6 benchmarks (MMLU subjects + GSM8K + HumanEval +
+# HellaSwag + ARC-Challenge + TruthfulQA). Uses a dedicated PYTHONUSERBASE
+# (~/.local/eval-env) so a parallel bench job can't nuke this pip env mid-run.
+#
+# HumanEval executes generated code (pass@1). It runs inside the NGC container
+# so the container is the sandbox boundary. Opt out by setting RUN_HUMANEVAL=0.
 set -uo pipefail
 mkdir -p logs results/eval
 
 TARGET="${TARGET:-mmlu_high_school_mathematics}"
 FORGETTING="${FORGETTING:-mmlu_college_biology,mmlu_world_religions,mmlu_high_school_us_history}"
-TASKS="${TARGET},${FORGETTING}"
+MMLU_TASKS="${TARGET},${FORGETTING}"
+
+EXTRA_TASKS="${EXTRA_TASKS:-gsm8k,hellaswag,arc_challenge,truthfulqa_mc2}"
+RUN_HUMANEVAL="${RUN_HUMANEVAL:-1}"
+if [ "$RUN_HUMANEVAL" = "1" ]; then
+  EXTRA_TASKS="${EXTRA_TASKS},humaneval"
+fi
+
+TASKS="${MMLU_TASKS},${EXTRA_TASKS}"
 
 BASE_MODEL="${BASE_MODEL:-Qwen/Qwen2.5-7B-Instruct}"
 SFT_MODEL="${SFT_MODEL:-/mnt/data/jg/checkpoints/qwen25-7b-mmlu-sft-merged}"
@@ -55,17 +66,24 @@ export PYTHONUNBUFFERED=1
 
 # Both base and SFT scored with --apply-chat-template so the comparison
 # stays apples-to-apples in the model's native inference format.
-echo --- base model ---
+# --confirm-run-unsafe-code is required by lm-eval to run humaneval pass@1.
+EXTRA_FLAGS=\"--apply-chat-template\"
+if [ \"$RUN_HUMANEVAL\" = \"1\" ]; then
+  EXTRA_FLAGS=\"\$EXTRA_FLAGS --confirm-run-unsafe-code\"
+  export HF_ALLOW_CODE_EVAL=1
+fi
+
+echo === base model ===
 python evaluation/eval_mmlu.py \
     --model '$BASE_MODEL' --tasks '$TASKS' \
-    --out-dir '$OUT_DIR' --label base --batch-size 8 --num-fewshot 5 \
-    --apply-chat-template
+    --out-dir '$OUT_DIR' --label base --batch-size 8 \
+    \$EXTRA_FLAGS
 
-echo --- SFT model ---
+echo === SFT model ===
 python evaluation/eval_mmlu.py \
     --model '$SFT_MODEL' --tasks '$TASKS' \
-    --out-dir '$OUT_DIR' --label sft --batch-size 8 --num-fewshot 5 \
-    --apply-chat-template
+    --out-dir '$OUT_DIR' --label sft --batch-size 8 \
+    \$EXTRA_FLAGS
 
 echo --- comparison ---
 python evaluation/compare_accuracy.py \
