@@ -1,0 +1,8 @@
+# Accuracy eval deps (lm-evaluation-harness pinned to a git tag because the
+# PyPI 0.4.5 wheel is missing task YAMLs).
+# Installed into PYTHONUSERBASE=~/.local/eval-env so a parallel bench job
+# cannot nuke this pip env mid-run.
+git+https://github.com/EleutherAI/lm-evaluation-harness.git@v0.4.5
+transformers==4.46.0
+datasets==3.0.2
+hf_transfer

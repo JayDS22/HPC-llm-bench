@@ -40,14 +40,13 @@ ENV_BASE="$HOME/.local/eval-env"
 srun --nodes=1 --ntasks=1 \
      --container-image=docker://nvcr.io/nvidia/pytorch:24.10-py3 \
      --container-mounts=/home/jg:/home/jg \
+     --container-workdir=/home/jg/Nebius-Take-Home \
      bash -c "
 set -uo pipefail
 export PYTHONUSERBASE=$ENV_BASE
 rm -rf $ENV_BASE 2>/dev/null || true
 mkdir -p $ENV_BASE
-pip install --user --quiet --no-cache-dir \
-    'git+https://github.com/EleutherAI/lm-evaluation-harness.git@v0.4.5' \
-    'transformers==4.46.0' 'datasets==3.0.2' 'hf_transfer'
+pip install --user --quiet --no-cache-dir -r requirements/eval.txt
 test -f $ENV_BASE/lib/python3.10/site-packages/lm_eval/tasks/mmlu/default/mmlu_high_school_mathematics.yaml \
     && echo 'preinstall OK: mmlu YAMLs present' \
     || { echo 'FAIL: mmlu YAMLs missing'; exit 1; }

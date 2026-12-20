@@ -14,16 +14,15 @@ set -uo pipefail
 mkdir -p logs
 
 # Single-task preinstall into NFS-shared ~/.local. Concurrent pip installs
-# from 4 ranks on the same node clobber each other's temp files in the
+# from N ranks on the same node clobber each other's temp files in the
 # container's writable layer; do it once instead.
 srun --nodes=1 --ntasks=1 \
      --container-image=docker://nvcr.io/nvidia/pytorch:24.10-py3 \
      --container-mounts=/home/jg:/home/jg \
+     --container-workdir=/home/jg/Nebius-Take-Home \
      bash -c '
 set -euo pipefail
-pip install --user --quiet --no-cache-dir \
-    "trl==0.11.4" "accelerate==1.0.1" "transformers==4.46.0" \
-    "datasets==3.0.2" "pyyaml" "hf_transfer"
+pip install --user --quiet --no-cache-dir -r requirements/train.txt
 python -c "import trl, accelerate, transformers, datasets; \
   print(\"preinstall OK:\", trl.__version__, accelerate.__version__, \
         transformers.__version__, datasets.__version__)"

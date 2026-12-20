@@ -1,0 +1,6 @@
+# HF (transformers.generate) baseline bench deps.
+# Installed into PYTHONUSERBASE=~/.local/bench-env-hf so vLLM's torch 2.4
+# cannot ABI-break the prebuilt flash_attn this run depends on.
+transformers==4.46.0
+datasets==3.0.2
+hf_transfer

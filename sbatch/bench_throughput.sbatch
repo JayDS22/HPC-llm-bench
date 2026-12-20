@@ -33,13 +33,13 @@ VLLM_BASE="$HOME/.local/bench-env-vllm"
 srun --nodes=1 --ntasks=1 \
      --container-image=docker://nvcr.io/nvidia/pytorch:24.10-py3 \
      --container-mounts=/home/jg:/home/jg \
+     --container-workdir=/home/jg/Nebius-Take-Home \
      bash -c "
 set -uo pipefail
 export PYTHONUSERBASE=$HF_BASE
 rm -rf $HF_BASE 2>/dev/null || true
 mkdir -p $HF_BASE
-pip install --user --quiet --no-cache-dir \
-    'transformers==4.46.0' 'datasets==3.0.2' 'hf_transfer'
+pip install --user --quiet --no-cache-dir -r requirements/bench-hf.txt
 echo 'HF preinstall OK'
 "
 
@@ -80,14 +80,13 @@ python evaluation/bench/bench_hf.py \
 srun --nodes=1 --ntasks=1 \
      --container-image=docker://nvcr.io/nvidia/pytorch:24.10-py3 \
      --container-mounts=/home/jg:/home/jg \
+     --container-workdir=/home/jg/Nebius-Take-Home \
      bash -c "
 set -uo pipefail
 export PYTHONUSERBASE=$VLLM_BASE
 rm -rf $VLLM_BASE 2>/dev/null || true
 mkdir -p $VLLM_BASE
-pip install --user --quiet --no-cache-dir \
-    'zstandard>=0.20.0' \
-    'vllm==0.6.3' 'transformers==4.46.0' 'datasets==3.0.2' 'hf_transfer'
+pip install --user --quiet --no-cache-dir -r requirements/bench-vllm.txt
 echo 'vLLM preinstall OK'
 "
 

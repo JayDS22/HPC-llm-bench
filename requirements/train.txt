@@ -1,0 +1,9 @@
+# Training deps (pip install -r requirements/train.txt).
+# Also covers prestage_qwen.sbatch and train_smoke.sbatch which use the
+# same model-loading stack.
+trl==0.11.4
+accelerate==1.0.1
+transformers==4.46.0
+datasets==3.0.2
+pyyaml
+huggingface_hub[hf_transfer]>=0.26.0

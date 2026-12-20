@@ -1,0 +1,8 @@
+# vLLM bench deps.
+# Installed into PYTHONUSERBASE=~/.local/bench-env-vllm (separate from HF).
+# zstandard upgrade fixes an httpx compat issue in the vllm 0.6.3 wheel.
+zstandard>=0.20.0
+vllm==0.6.3
+transformers==4.46.0
+datasets==3.0.2
+hf_transfer
