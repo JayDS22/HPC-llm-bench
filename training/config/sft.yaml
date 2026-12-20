@@ -1,5 +1,7 @@
-# Full fine-tune hyperparameters. Effective batch:
-# per_device_batch(4) * grad_accum(4) * world_size(4) = 64 samples/step.
+# Full fine-tune hyperparameters. Effective batch (V2):
+# per_device_batch(4) * grad_accum(1) * world_size(16) = 64 samples/step.
+# grad_accum dropped from 4 to 1 when scaling world_size 4 -> 16 to hold
+# effective batch constant and keep LR/schedule comparable to V1 smoke runs.
 
 model: Qwen/Qwen2.5-7B-Instruct
 dataset_path: /mnt/data/jg/datasets/mmlu_sft.jsonl
@@ -8,7 +10,7 @@ output_dir: /mnt/data/jg/checkpoints/qwen25-7b-mmlu-sft
 epochs: 1
 max_steps: -1            # -1 = use epochs
 per_device_batch: 4
-grad_accum: 4
+grad_accum: 1
 lr: 2.0e-5
 lr_schedule: cosine
 warmup_ratio: 0.03

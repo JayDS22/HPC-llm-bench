@@ -4,10 +4,10 @@
 #SBATCH --qos=gpulimit
 #SBATCH -N 2
 #SBATCH --ntasks-per-node=1          # one accelerate-launcher per node
-#SBATCH --gres=gpu:2                 # 2 GPUs/node, 4 GPUs total
-#SBATCH --cpus-per-task=32           # CPU pool the single launcher can use
-#SBATCH --mem=256G
-#SBATCH --time=06:00:00
+#SBATCH --gres=gpu:8                 # 8 GPUs/node, 16 GPUs total (V2)
+#SBATCH --cpus-per-task=112          # 14 CPUs per GPU worker on H200 nodes
+#SBATCH --mem=1024G
+#SBATCH --time=08:00:00
 #SBATCH --output=logs/train-%j.out
 
 set -uo pipefail
@@ -52,10 +52,17 @@ export TOKENIZERS_PARALLELISM=false
 
 # accelerate launch: --num_processes is TOTAL workers across all machines,
 # not per-machine. 2 nodes x 2 GPUs/node = 4 workers total.
+# W&B is opt-in: set WANDB_API_KEY in ~/.hf_env to stream metrics; otherwise
+# train_sft.py falls back to trainer_state.json which scripts/aggregate-results.py reads.
+if [ -n "${WANDB_API_KEY:-}" ]; then
+  export WANDB_PROJECT="${WANDB_PROJECT:-hpc-llm-bench-v2}"
+  export WANDB_RUN_ID="${WANDB_RUN_ID:-slurm-$SLURM_JOB_ID}"
+fi
+
 accelerate launch \
   --config_file training/config/accelerate_fsdp.yaml \
   --num_machines $SLURM_NNODES \
-  --num_processes 4 \
+  --num_processes 16 \
   --machine_rank $SLURM_NODEID \
   --main_process_ip $MASTER_ADDR \
   --main_process_port $MASTER_PORT \
