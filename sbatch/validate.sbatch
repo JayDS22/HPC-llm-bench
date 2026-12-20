@@ -3,11 +3,11 @@
 #SBATCH --partition=earlytalent
 #SBATCH --qos=gpulimit
 #SBATCH -N 2
-#SBATCH --ntasks-per-node=2
-#SBATCH --gres=gpu:2
-#SBATCH --cpus-per-task=16
-#SBATCH --mem=128G
-#SBATCH --time=00:30:00
+#SBATCH --ntasks-per-node=8          # one task per GPU for per-rank checks
+#SBATCH --gres=gpu:8
+#SBATCH --cpus-per-task=14           # 14 CPUs per rank x 8 ranks = 112 CPUs/node
+#SBATCH --mem=512G
+#SBATCH --time=00:45:00
 #SBATCH --output=logs/validate-%j.out
 
 set -uo pipefail
