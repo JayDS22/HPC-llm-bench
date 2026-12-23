@@ -1,0 +1,10 @@
+#!/bin/sh
+# Block commits whose staged diff adds a U+2014 em dash.
+# Pre-existing em dashes in untouched lines are tolerated.
+# Uses chr(0x2014) at runtime so this hook never contains the character it rejects.
+if git diff --cached | python3 -c "import sys; sys.exit(1 if chr(0x2014) in sys.stdin.read() else 0)"; then
+  exit 0
+else
+  echo "pre-commit: staged diff contains an em dash (U+2014). rewrite the line." >&2
+  exit 1
+fi

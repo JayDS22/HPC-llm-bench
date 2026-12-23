@@ -22,9 +22,7 @@ srun --container-image=docker://nvcr.io/nvidia/pytorch:24.10-py3 \
      bash -c '
 set -euo pipefail
 set -a; source /home/jg/.hf_env; set +a
-pip install --quiet --no-cache-dir \
-    "trl==0.11.4" "accelerate==1.0.1" "transformers==4.46.0" \
-    "datasets==3.0.2" "pyyaml" "hf_transfer" 2>&1 | tail -3
+pip install --quiet --no-cache-dir -r requirements/train.txt 2>&1 | tail -3
 export PYTHONUNBUFFERED=1
 python training/train_sft.py --config training/config/sft_smoke.yaml
 '

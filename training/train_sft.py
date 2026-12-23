@@ -9,6 +9,7 @@ applies the model's chat template and masks loss to assistant tokens only.
 """
 from __future__ import annotations
 import argparse
+import os
 from pathlib import Path
 
 import yaml
@@ -53,7 +54,7 @@ def main() -> None:
         logging_steps=cfg.get("logging_steps", 10),
         save_steps=cfg.get("save_steps", 250),
         save_total_limit=cfg.get("save_total_limit", 2),
-        report_to=[],
+        report_to=(["wandb"] if os.environ.get("WANDB_API_KEY") else []),
         seed=cfg.get("seed", 42),
         packing=cfg.get("packing", False),
         optim=cfg.get("optim", "adamw_torch_fused"),
